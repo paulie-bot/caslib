@@ -15,6 +15,9 @@
 #removeListOccurances - Removes all occurances of an element in a list.  returns the list if none are found
 #returnAlphabeticalValue - Returns a list of all letter indexes in the alphabet in a string.  returns [] if no letters are found
 #ProgramReader - Class that handles the reading of python programs and returns certain aspects of them
+import keyword
+kwords = tuple(keyword.kwlist + keyword.softkwlist)
+
 def isNumber(s):
 	if s == "1" or s == "2" or s == "3" or s == "4" or s == "5" or s == "6" or s == "7" or s == "8" or s == "9" or s == "0":
 		return True
@@ -66,7 +69,23 @@ def isInQuote(index, s):
 		elif inQuote == False and i == index:
 			return False
 
+def isInParenthesis(index, s):
+	inParenthesis = False
+	stack = 0
+	for i in range(len(s)):
+		if s[i] == "(" and inParenthesis == False:
+			inParenthesis = True
+			stack += 1
+		elif s[i] == ")" and inParenthesis == True and stack == 1:
+			inParenthesis = False
+		elif s[i] == ")" and inParenthesis == True and stack >= 1:
+			stack -= 1
+		elif inParenthesis == True and i == index:
+			return True
+		elif inParenthesis == False and i == index:
+			return False
 
+	return False
 def findNextLetter(s):
 	for i in range(len(s)):
 		if isLetter(s[i]):
@@ -75,6 +94,13 @@ def findNextLetter(s):
 			pass
 
 	return ""
+
+def sumList(l):
+	sum = 0
+	for item in l:
+		sum += item
+
+	return sum
 
 def returnAlphabeticalValue(s, caps=False):
 	l = []
@@ -191,6 +217,9 @@ def removeListWhitespace(l):
 		l.remove('')
 	return l
 
+def removeExcess(s):
+	return s.strip("\t").strip("\n").strip(" ")
+
 def findNextSentence(s, terminalPunctuation=False):
 	s2 = ""
 
@@ -248,7 +277,78 @@ class ProgramReader:
 	def getBaseVars(self):
 		variables = []
 		for i in range(len(self.lines)):
-			if "=" in self.lines[i] and "\t" not in self.lines[i]:
+			if "=" in self.lines[i] and "\t" not in self.lines[i] and isInParenthesis(self.lines[i].find("="), self.lines[i]) == False and not self.lines[i].startswith(kwords):
 				variables.append([self.lines[i].split("=")[0].strip(" "), i+1])
 
+		variables_clean = []
+		inside = False
+		for i in range(len(variables)):
+			for j in range(len(variables_clean)):
+				if variables[i][0] in variables_clean[j][0]:
+					inside = True
+				else:
+					pass
+			if inside == True:
+				pass
+			else:
+				variables_clean.append(variables[i])
+				inside = False
+
+		return variables_clean
+
+	def getLevelVars(self, level):
+		variables = []
+		for i in range(len(self.lines)):
+			if "=" in self.lines[i] and self.lines[i].startswith("\t"*level) and isInParenthesis(self.lines[i].find("="), self.lines[i]) == False and not self.lines[i].strip("\t"*level).startswith(kwords):
+				variables.append([findNextWord(self.lines[i].split("=")[0].strip(" ").strip("\t"*level)), i+1])
+
+		variables_clean = []
+		inside = False
+		for i in range(len(variables)):
+			for j in range(len(variables_clean)):
+				if variables[i][0] in variables_clean[j][0]:
+					inside = True
+				else:
+					pass
+			if inside == True:
+				pass
+			else:
+				variables_clean.append(variables[i])
+				inside = False
+
+		return variables_clean
+
+	def getAllVars(self):
+		variables = self.getBaseVars() + self.getLevelVars(1)
 		return variables
+
+	def debug(self):
+		variables = self.getAllVars()
+		varratings = []
+		wordratings = []
+		flagged = []
+		for i in range(len(variables)):
+			varratings.append(sumList(returnAlphabeticalValue(variables[i][0])))
+
+		for i in range(len(self.lines)):
+			line = self.lines[i]
+			if not line.strip("\t").startswith("#"):
+				words = findAllWords(self.lines[i])
+
+				for j in range(len(words)):
+					wordratings.append([sumList(returnAlphabeticalValue(words[j])), i+1])
+
+				for k in range(len(wordratings)):
+					for l in range(len(varratings)):
+						wordrating = wordratings[k][1]
+						varrating = varratings[l]
+
+						if abs(varrating-wordrating) > 0 and abs(varrating-wordrating) <= 3 and "=" in line:
+							flagged.append([line.strip("\t"), i+1])
+
+		flagged_clean = []
+		for item in flagged:
+			if item not in flagged_clean:
+				flagged_clean.append(item)
+
+		return flagged_clean

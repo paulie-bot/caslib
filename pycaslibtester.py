@@ -7,5 +7,12 @@ print(findAllWords(command))
 print(findAllSentences(thing))
 print(returnAlphabeticalValue(thing))
 print(findNextQuote(thing))
-pr = ProgramReader('pycaslibtester.py')
+pr = ProgramReader('caslib.py')
 print(pr.getBaseVars())
+print(pr.getLevelVars(1))
+print(pr.getLevelVars(2))
+print(pr.getAllVars())
+print(pr.debug())
+
+for i in range(10):
+	i += 1
