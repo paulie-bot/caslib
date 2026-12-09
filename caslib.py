@@ -265,6 +265,23 @@ def countNumbers(s):
 			pass
 	return count
 
+def countLetterDifferences(string, comp):
+	d = 0
+	if len(comp) > len(string):
+		for i in range(len(string)):
+			if string[i] != comp[i]:
+				d += 1
+			else:
+				d -= 1
+	else:
+		for i in range(len(comp)):
+			if comp[i] != string[i]:
+				d += 1
+			else:
+				d -= 1
+	d += len(comp) - len(string) if len(comp) > len(string) else len(string) - len(comp)
+	return d
+
 class ProgramReader:
 	def __init__(self, name):
 		try:
@@ -321,34 +338,3 @@ class ProgramReader:
 	def getAllVars(self):
 		variables = self.getBaseVars() + self.getLevelVars(1)
 		return variables
-
-	def debug(self):
-		variables = self.getAllVars()
-		varratings = []
-		wordratings = []
-		flagged = []
-		for i in range(len(variables)):
-			varratings.append(sumList(returnAlphabeticalValue(variables[i][0])))
-
-		for i in range(len(self.lines)):
-			line = self.lines[i]
-			if not line.strip("\t").startswith("#"):
-				words = findAllWords(self.lines[i])
-
-				for j in range(len(words)):
-					wordratings.append([sumList(returnAlphabeticalValue(words[j])), i+1])
-
-				for k in range(len(wordratings)):
-					for l in range(len(varratings)):
-						wordrating = wordratings[k][1]
-						varrating = varratings[l]
-
-						if abs(varrating-wordrating) > 0 and abs(varrating-wordrating) <= 3 and "=" in line:
-							flagged.append([line.strip("\t"), i+1])
-
-		flagged_clean = []
-		for item in flagged:
-			if item not in flagged_clean:
-				flagged_clean.append(item)
-
-		return flagged_clean
