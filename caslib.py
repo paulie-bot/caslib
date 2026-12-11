@@ -1,20 +1,28 @@
-#isNumber - Checks if a character is a number,  returns True if yes,  False if no
-#isLetter - Checks if a character is a letter,  returns True if yes,  False if no
-#isSymbol - Checks if a character is a symbol,  returns True if yes,  False if no
-#isPuncuation - Checks if the character is a punctuation mark,  Return True if yes,  False if no
-#isTerminalPunctuation - Checks if a charater is a terminal punctuation mark,  returns True if yes,  False if no
-#findNextLetter - Finds the next letter in a string and returns it,  returns "" if nothing is found
-#findNextInt - Finds the next integer in a string and returns it,  returns "" if nothing is found
-#findNextWord - Finds the next word in a string and returns it,  returns "" if nothing is found
-#findNextSentence - Finds the next sentance in a string and returns it,  returns "" if no terminal punctuation is found
-#findAllWords - Finds all the words in a string and returns it,  returns [] if nothing is found
-#findAllSentances - Finds all the sentances in a string and returns it.  returns [] if none are found
-#findNextQuote - Looks for the next quote in a string and returns it.  returns "" if none are found.
-#findAllQuotes - Looks for all quotes in a string and returns them.  returns [] if none are found.
-#removeListWhitespace - Removes all whitespace elements from a list (i.e '', ' ').  returns the list inputted if none are found
-#removeListOccurances - Removes all occurances of an element in a list.  returns the list if none are found
-#returnAlphabeticalValue - Returns a list of all letter indexes in the alphabet in a string.  returns [] if no letters are found
-#ProgramReader - Class that handles the reading of python programs and returns certain aspects of them
+#isNumber - Checks if a character is a number.  Returns True if yes,  False if no
+#isLetter - Checks if a character is a letter.  Returns True if yes,  False if no
+#isSymbol - Checks if a character is a symbol.  Returns True if yes,  False if no
+#isPuncuation - Checks if the character is a punctuation mark.  Returns True if yes,  False if no
+#isTerminalPunctuation - Checks if a charater is a terminal punctuation mark.  Returns True if yes,  False if no
+#isInQuote - Checks if a string is in a quote. Returns True if yes, False if no
+#isInParenthesis - Checks if a string is in parenthesis.  Returns True if yes, False if no
+#findNextLetter - Finds the next letter in a string and returns it,  Returns "" if nothing is found
+#findNextInt - Finds the next integer in a string and returns it,  Returns "" if nothing is found
+#findNextWord - Finds the next word in a string and returns it,  Returns "" if nothing is found
+#findNextSentence - Finds the next sentance in a string and Returns it,  returns "" if no terminal punctuation is found
+#findAllWords - Finds all the words in a string and returns it,  Returns [] if nothing is found
+#findAllSentances - Finds all the sentances in a string and returns it.  Returns [] if none are found
+#findNextQuote - Looks for the next quote in a string and returns it.  Returns "" if none are found.
+#findAllQuotes - Looks for all quotes in a string and returns them.  Returns [] if none are found.
+#removeListWhitespace - Removes all whitespace elements from a list (i.e '', ' ').  Returns the list inputted if none are found
+#removeListOccurances - Removes all occurances of an element in a list.  Returns the list if none are found
+#removeExcess - Removes excess \t's, \n's, and whitespaces from a string.  
+#returnAlphabeticalValue - Returns a list of all letter indexes in the alphabet in a string.  Returns [] if no letters are found
+#ProgramReader - Class that handles the reading of python programs
+#ProgramReader/getAllVars - Returns all variables in the program loaded into the program reader object
+#ProgramReader/getLevelVars - Returns variables accessable to a tabbing level in the program loaded into the program reader object
+#ProgramReader/getBaseVars - Returns all variables that are not tabbed in the program loaded into the program reader object
+#ProgramReader/getAllFuncs - Returns all functions in the program loaded into the program reader object
+
 import keyword
 kwords = tuple(keyword.kwlist + keyword.softkwlist)
 
@@ -338,3 +346,14 @@ class ProgramReader:
 	def getAllVars(self):
 		variables = self.getBaseVars() + self.getLevelVars(1)
 		return variables
+
+	def getAllFuncs(self):
+		funcs = []
+
+		for i in range(len(self.lines)):
+			line = removeExcess(self.lines[i])
+
+			if line.startswith("def") and not line.startswith("def __init__"):
+				funcs.append([line.replace("def ", "").strip(":"), i+1])
+
+		return funcs
